@@ -1,0 +1,714 @@
+--!strict
+-- Monatayti UI: fully generated in Luau
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Remove any existing copy (e.g. after respawn the old one is destroyed with the frame)
+local old = playerGui:FindFirstChild("MonataytiScreenGui")
+if old then old:Destroy() end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MonataytiScreenGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local JURA = Font.fromName("Jura", Enum.FontStyle.Italic)
+local JURA_REG = Font.fromName("Jura", Enum.FontStyle.Regular)
+
+local function new(className, props)
+	local inst = Instance.new(className)
+	for k, v in props do
+		inst[k] = v
+	end
+	return inst
+end
+
+local function decorate(inst)
+	new("UICorner", { CornerRadius = UDim.new(0, 8), Parent = inst })
+	new("UIStroke", { Thickness = 1.5, Color = Color3.fromRGB(255, 255, 255), Transparency = 0.4, Parent = inst })
+end
+
+local function makeTitleBar(parent, titleText)
+	local bar = new("Frame", {
+		Name = "TitleBar",
+		Size = UDim2.new(1, 0, 0, 34),
+		BackgroundColor3 = Color3.fromRGB(50, 50, 65),
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 6,
+		Parent = parent,
+	})
+	new("UICorner", { CornerRadius = UDim.new(0, 8), Parent = bar })
+	new("TextLabel", {
+		Name = "TitleLabel",
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		Text = titleText,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 16,
+		Font = Enum.Font.SourceSansBold,
+		ZIndex = 7,
+		Parent = bar,
+	})
+end
+
+-- ================= MAIN FRAME =================
+local main = new("Frame", {
+	Name = "Monatayti",
+	Size = UDim2.fromOffset(488, 283),
+	Position = UDim2.new(0.32921809, 0, 0.253472209, 0),
+	BackgroundColor3 = Color3.fromRGB(170, 0, 127),
+	BorderSizePixel = 0,
+	Parent = screenGui,
+})
+
+decorate(main)
+
+new("TextLabel", {
+	Name = "Name",
+	Size = UDim2.fromOffset(128, 26),
+	BackgroundColor3 = Color3.fromRGB(170, 0, 127),
+	Text = "monatayti",
+	TextScaled = true,
+	FontFace = JURA,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	Parent = main,
+})
+
+local avatarImage = new("ImageLabel", {
+	Name = "ImageLabel",
+	Size = UDim2.fromOffset(100, 100),
+	Position = UDim2.new(0.743852437, 0, 0.134275615, 0),
+	BackgroundColor3 = Color3.fromRGB(170, 0, 127),
+	Parent = main,
+})
+
+decorate(avatarImage)
+
+local helloLabel = new("TextLabel", {
+	Name = "TextLabel",
+	Size = UDim2.fromOffset(121, 50),
+	Position = UDim2.new(0.72131145, 0, 0.519434631, 0),
+	BackgroundColor3 = Color3.fromRGB(170, 0, 127),
+	Text = "Hello, Player",
+	TextScaled = true,
+	FontFace = JURA,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	Parent = main,
+})
+
+new("TextLabel", {
+	Name = "TextLabel",
+	Size = UDim2.fromOffset(136, 58),
+	Position = UDim2.new(0.706967235, 0, 0.73144877, 0),
+	BackgroundColor3 = Color3.fromRGB(170, 0, 127),
+	Text = "Beta Version: 0.0.0",
+	TextScaled = true,
+	FontFace = JURA_REG,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	Parent = main,
+})
+
+local updlog = new("TextLabel", {
+	Name = "Updlog",
+	Size = UDim2.fromOffset(200, 239),
+	Position = UDim2.new(0.295081973, 0, 0.091872789, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	Text = "Update log: Beta Testing will be estimate of around 11/30/26 | 12/15/26| between that time period.",
+	TextScaled = true,
+	TextWrapped = true,
+	FontFace = JURA,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	Parent = main,
+})
+decorate(updlog)
+
+local closeButton = new("TextButton", {
+	Name = "CloseButton",
+	Size = UDim2.fromOffset(40, 26),
+	Position = UDim2.new(0.918032765, 0, 0, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	Text = "Close",
+	TextSize = 14,
+	FontFace = JURA,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	Parent = main,
+})
+decorate(closeButton)
+
+-- ================= FRAME SELECTER =================
+local frameSelecter = new("Frame", {
+	Name = "FrameSelecter",
+	Size = UDim2.fromOffset(128, 257),
+	Position = UDim2.new(0, 0, 0.091872789, 0),
+	BackgroundColor3 = Color3.fromRGB(203, 0, 152),
+	BorderSizePixel = 0,
+	Parent = main,
+})
+
+local function selectorButton(name, text, yScale, textScaled, textSize)
+	local btn = new("TextButton", {
+		Name = name,
+		Size = UDim2.fromOffset(90, 36),
+		Position = UDim2.new(0.1484375, 0, yScale, 0),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		Text = text,
+		TextScaled = textScaled,
+		TextSize = textSize or 14,
+		Font = Enum.Font.SourceSans,
+		TextColor3 = Color3.fromRGB(0, 0, 0),
+		Parent = frameSelecter,
+	})
+	decorate(btn)
+	return btn
+end
+
+local playerSettingsButton = selectorButton("PlayerSettingsButton", "Player Settings", 0.225680932, false, 14)
+local ieButton = selectorButton("IEButton", "Internal Executor", 0.241245136, true)
+local scriptHubButton = selectorButton("ScriptHubButton", "Monatayti Scripthub", 0.435797662, true)
+local settingsButton = selectorButton("SettingsButton", "Settings", 0.634241223, false, 22)
+
+-- ================= PLAYER SETTINGS FRAME =================
+local playerSettingsFrame = new("Frame", {
+	Name = "PlayerSettingsFrame",
+	Size = UDim2.fromOffset(360, 317),
+	Position = UDim2.new(0.262295067, 0, 0, 0),
+	BackgroundColor3 = Color3.fromRGB(198, 0, 149),
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 5,
+	Parent = main,
+})
+decorate(playerSettingsFrame)
+makeTitleBar(playerSettingsFrame, "Player Settings")
+
+local function makeSliderRow(name, yPos)
+	local row = new("Frame", {
+		Name = name .. "SliderRow",
+		Size = UDim2.new(1, -30, 0, 44),
+		Position = UDim2.new(0, 15, 0, yPos),
+		BackgroundTransparency = 1,
+		ZIndex = 6,
+		Parent = playerSettingsFrame,
+	})
+	new("TextLabel", {
+		Name = "Label",
+		Size = UDim2.new(0.5, 0, 0, 18),
+		BackgroundTransparency = 1,
+		Text = name,
+		TextSize = 14,
+		Font = Enum.Font.SourceSans,
+		TextColor3 = Color3.fromRGB(0, 0, 0),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 6,
+		Parent = row,
+	})
+	local value = new("TextLabel", {
+		Name = "Value",
+		Size = UDim2.new(0.5, 0, 0, 18),
+		Position = UDim2.new(0.5, 0, 0, 0),
+		BackgroundTransparency = 1,
+		Text = "0",
+		TextSize = 14,
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(40, 40, 120),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 6,
+		Parent = row,
+	})
+	local track = new("Frame", {
+		Name = "Track",
+		Size = UDim2.new(1, 0, 0, 6),
+		Position = UDim2.new(0, 0, 0, 30),
+		BackgroundColor3 = Color3.fromRGB(200, 200, 200),
+		BorderSizePixel = 0,
+		ZIndex = 6,
+		Parent = row,
+	})
+	new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = track })
+	local fill = new("Frame", {
+		Name = "Fill",
+		Size = UDim2.new(0, 0, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(120, 120, 220),
+		BorderSizePixel = 0,
+		ZIndex = 6,
+		Parent = track,
+	})
+	new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = fill })
+	local knob = new("TextButton", {
+		Name = "Knob",
+		Size = UDim2.fromOffset(16, 16),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		Text = "",
+		AutoButtonColor = false,
+		ZIndex = 7,
+		Parent = track,
+	})
+	new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = knob })
+	new("UIStroke", { Thickness = 1, Color = Color3.fromRGB(120, 120, 220), Parent = knob })
+	return row
+end
+
+local walkSpeedRow = makeSliderRow("WalkSpeed", 49)
+local jumpPowerRow = makeSliderRow("JumpPower", 109)
+local gravityRow = makeSliderRow("Gravity", 169)
+
+local function settingsToggle(name, text, yPos)
+	local btn = new("TextButton", {
+		Name = name,
+		Size = UDim2.fromOffset(158, 27),
+		Position = UDim2.new(0, 16, 0, yPos),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		Text = text .. " = off",
+		TextSize = 14,
+		Font = Enum.Font.SourceSans,
+		TextColor3 = Color3.fromRGB(0, 0, 0),
+		ZIndex = 6,
+		Parent = playerSettingsFrame,
+	})
+	decorate(btn)
+	return btn
+end
+
+local noclipButton = settingsToggle("Noclip", "Noclip", 231)
+local infJumpButton = settingsToggle("InfJump", "Infinite jump", 272)
+
+local resetButton = new("TextButton", {
+	Name = "ResetButton",
+	Size = UDim2.fromOffset(158, 27),
+	Position = UDim2.new(0.5, -79, 0, 272),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	Text = "Reset Settings",
+	TextSize = 14,
+	Font = Enum.Font.SourceSans,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	ZIndex = 6,
+	Parent = playerSettingsFrame,
+})
+decorate(resetButton)
+
+-- ================= IE FRAME =================
+local ieFrame = new("Frame", {
+	Name = "IEFrame",
+	Size = UDim2.fromOffset(360, 317),
+	Position = UDim2.new(0.262295067, 0, 0, 0),
+	BackgroundColor3 = Color3.fromRGB(170, 0, 127),
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 5,
+	Parent = main,
+})
+decorate(ieFrame)
+makeTitleBar(ieFrame, "Script Executor")
+
+local textBox = new("TextBox", {
+	Name = "TextBox",
+	Size = UDim2.fromOffset(311, 195),
+	Position = UDim2.new(0, 24, 0, 46),
+	BackgroundColor3 = Color3.fromRGB(193, 0, 145),
+	Text = "",
+	PlaceholderText = "Type a script here...",
+	TextSize = 14,
+	Font = Enum.Font.SourceSans,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	MultiLine = true,
+	ClearTextOnFocus = false,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextWrapped = true,
+	ZIndex = 6,
+	Parent = ieFrame,
+})
+decorate(textBox)
+
+local executeButton = new("TextButton", {
+	Name = "ExecuteButton",
+	Size = UDim2.fromOffset(100, 50),
+	Position = UDim2.new(0, 24, 0, 256),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	Text = "Execute",
+	TextSize = 14,
+	Font = Enum.Font.SourceSans,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	ZIndex = 6,
+	Parent = ieFrame,
+})
+decorate(executeButton)
+
+local clearButton = new("TextButton", {
+	Name = "ClearButton",
+	Size = UDim2.fromOffset(100, 50),
+	Position = UDim2.new(0, 235, 0, 256),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	Text = "Clear TextBox",
+	TextSize = 14,
+	Font = Enum.Font.SourceSans,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	ZIndex = 6,
+	Parent = ieFrame,
+})
+decorate(clearButton)
+
+-- ================= SCRIPT HUB FRAME =================
+local scriptHubFrame = new("Frame", {
+	Name = "ScriptHubFrame",
+	Size = UDim2.fromOffset(360, 317),
+	Position = UDim2.new(0.262295067, 0, 0, 0),
+	BackgroundColor3 = Color3.fromRGB(170, 0, 127),
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 5,
+	Parent = main,
+})
+decorate(scriptHubFrame)
+makeTitleBar(scriptHubFrame, "Script Hub")
+
+local scrollingFrame = new("ScrollingFrame", {
+	Name = "ScrollingFrame",
+	Size = UDim2.fromOffset(328, 244),
+	Position = UDim2.new(0, 17, 0, 54),
+	BackgroundColor3 = Color3.fromRGB(207, 0, 155),
+	BorderSizePixel = 0,
+	CanvasSize = UDim2.new(0, 0, 2, 0),
+	ScrollBarThickness = 12,
+	ZIndex = 6,
+	Parent = scriptHubFrame,
+})
+
+new("TextButton", {
+	Name = "InfYieldButton",
+	Size = UDim2.fromOffset(101, 36),
+	Position = UDim2.new(0.0213414636, 0, 0.0176678449, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	Text = "N/A",
+	TextSize = 14,
+	Font = Enum.Font.SourceSans,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	ZIndex = 6,
+	Parent = scrollingFrame,
+})
+
+-- ================= SETTINGS FRAME (THEMES) =================
+local settingsFrame = new("Frame", {
+	Name = "SettingsFrame",
+	Size = UDim2.fromOffset(360, 317),
+	Position = UDim2.new(0.262295067, 0, 0, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 5,
+	Parent = main,
+})
+decorate(settingsFrame)
+makeTitleBar(settingsFrame, "Settings")
+
+new("TextLabel", {
+	Name = "ThemeTitle",
+	Size = UDim2.new(1, 0, 0, 30),
+	Position = UDim2.new(0, 0, 0, 34),
+	BackgroundTransparency = 1,
+	Text = "Themes",
+	TextSize = 18,
+	Font = Enum.Font.SourceSansBold,
+	TextColor3 = Color3.fromRGB(0, 0, 0),
+	ZIndex = 6,
+	Parent = settingsFrame,
+})
+
+local THEME_NAMES = { "Default", "Red", "Blue", "Green", "Pink", "Gold", "Yellow", "Purple", "Orange", "Cyan", "White", "Black" }
+local themeButtons = {}
+for i, name in THEME_NAMES do
+	local col = (i - 1) % 4
+	local row = math.floor((i - 1) / 4)
+	local btn = new("TextButton", {
+		Name = name .. "ThemeButton",
+		Size = UDim2.fromOffset(78, 32),
+		Position = UDim2.new(0, 14 + col * 86, 0, 74 + row * 40),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		Text = name,
+		TextSize = 14,
+		Font = Enum.Font.SourceSans,
+		TextColor3 = Color3.fromRGB(0, 0, 0),
+		ZIndex = 6,
+		Parent = settingsFrame,
+	})
+	decorate(btn)
+	themeButtons[name] = btn
+end
+
+-- ================= LOGIC: PLAYER INFO =================
+helloLabel.Text = "Hello, " .. player.Name
+task.spawn(function()
+	local content = Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+	avatarImage.Image = content
+end)
+
+-- ================= LOGIC: DRAGGING =================
+local function makeDraggable(frame)
+	frame.Active = true
+	local dragging = false
+	local dragStart, startPos
+
+	frame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = frame.Position
+		end
+	end)
+	frame.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - dragStart
+			frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+end
+
+makeDraggable(main)
+makeDraggable(playerSettingsFrame)
+makeDraggable(ieFrame)
+makeDraggable(scriptHubFrame)
+makeDraggable(settingsFrame)
+
+-- ================= LOGIC: TOGGLE BUTTONS =================
+local function togglePair(button, frame)
+	button.MouseButton1Click:Connect(function()
+		frame.Visible = not frame.Visible
+	end)
+end
+
+togglePair(playerSettingsButton, playerSettingsFrame)
+togglePair(ieButton, ieFrame)
+togglePair(scriptHubButton, scriptHubFrame)
+togglePair(settingsButton, settingsFrame)
+
+-- ================= LOGIC: CLOSE =================
+closeButton.MouseButton1Click:Connect(function()
+	main:Destroy()
+end)
+
+-- ================= LOGIC: PLAYER SETTINGS =================
+local settings = {
+	WalkSpeed = 16,
+	JumpPower = 50,
+	Gravity = 196.2,
+	Noclip = false,
+	InfiniteJump = false,
+}
+
+local function applyToCharacter(character)
+	local humanoid = character:WaitForChild("Humanoid", 5)
+	if humanoid then
+		humanoid.WalkSpeed = settings.WalkSpeed
+		humanoid.UseJumpPower = true
+		humanoid.JumpPower = settings.JumpPower
+	end
+end
+
+workspace.Gravity = settings.Gravity
+player.CharacterAdded:Connect(applyToCharacter)
+if player.Character then
+	applyToCharacter(player.Character)
+end
+
+local function setupSlider(row, minValue, maxValue, defaultValue, onChanged)
+	local track = row.Track
+	local fill = track.Fill
+	local knob = track.Knob
+	local valueLabel = row.Value
+	local dragging = false
+
+	local function setValue(alpha)
+		alpha = math.clamp(alpha, 0, 1)
+		local value = math.floor(minValue + (maxValue - minValue) * alpha + 0.5)
+		fill.Size = UDim2.new(alpha, 0, 1, 0)
+		knob.Position = UDim2.new(alpha, 0, 0.5, 0)
+		valueLabel.Text = tostring(value)
+		onChanged(value)
+	end
+
+	local function alphaFromX(x)
+		local absSize = track.AbsoluteSize.X
+		if absSize <= 0 then return 0 end
+		return math.clamp((x - track.AbsolutePosition.X) / absSize, 0, 1)
+	end
+
+	track.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			setValue(alphaFromX(input.Position.X))
+		end
+	end)
+	knob.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			setValue(alphaFromX(input.Position.X))
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+
+	setValue((defaultValue - minValue) / (maxValue - minValue))
+	return function()
+		setValue((defaultValue - minValue) / (maxValue - minValue))
+	end
+end
+
+local resetSliders = {
+	setupSlider(walkSpeedRow, 16, 100, 16, function(value)
+		settings.WalkSpeed = value
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then humanoid.WalkSpeed = value end
+	end),
+	setupSlider(jumpPowerRow, 50, 200, 50, function(value)
+		settings.JumpPower = value
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then humanoid.JumpPower = value end
+	end),
+	setupSlider(gravityRow, 0, 500, 196, function(value)
+		settings.Gravity = value
+		workspace.Gravity = value
+	end),
+}
+
+local function setupToggleButton(button, settingName, label)
+	button.MouseButton1Click:Connect(function()
+		settings[settingName] = not settings[settingName]
+		button.Text = label .. " = " .. (settings[settingName] and "on" or "off")
+	end)
+end
+
+setupToggleButton(noclipButton, "Noclip", "Noclip")
+setupToggleButton(infJumpButton, "InfiniteJump", "Infinite jump")
+
+local DEFAULTS = { WalkSpeed = 16, JumpPower = 50, Gravity = 196.2, Noclip = false, InfiniteJump = false }
+resetButton.MouseButton1Click:Connect(function()
+	for key, value in DEFAULTS do
+		settings[key] = value
+	end
+	for _, resetSlider in resetSliders do
+		resetSlider()
+	end
+	noclipButton.Text = "Noclip = off"
+	infJumpButton.Text = "Infinite jump = off"
+end)
+
+-- Noclip loop
+task.spawn(function()
+	while true do
+		if settings.Noclip then
+			local character = player.Character
+			if character then
+				for _, part in character:GetDescendants() do
+					if part:IsA("BasePart") then
+						part.CanCollide = false
+					end
+				end
+			end
+			task.wait(0.1)
+		else
+			task.wait(0.5)
+		end
+	end
+end)
+
+-- Infinite jump
+UserInputService.JumpRequest:Connect(function()
+	if settings.InfiniteJump then
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
+
+-- ================= LOGIC: EXECUTOR =================
+local function executeScript()
+	local source = textBox.Text
+	if source == "" then
+		warn("[Executor] Nothing to execute - the textbox is empty")
+		return
+	end
+	if typeof(loadstring) ~= "function" then
+		warn("[Executor] loadstring is not enabled. Enable it in Game Settings (ServerScriptService.LoadStringEnabled)")
+		return
+	end
+	local chunk, err = loadstring(source, "PlayerScript")
+	if not chunk then
+		warn("[Executor] Syntax error: " .. tostring(err))
+		return
+	end
+	local ok, runErr = pcall(chunk)
+	if not ok then
+		warn("[Executor] Runtime error: " .. tostring(runErr))
+	end
+end
+
+executeButton.MouseButton1Click:Connect(executeScript)
+clearButton.MouseButton1Click:Connect(function()
+	textBox.Text = ""
+end)
+textBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		executeScript()
+	end
+end)
+
+-- ================= LOGIC: THEMES =================
+local THEMES = {
+	Default = { bg = Color3.fromRGB(170, 0, 127), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(120, 120, 220), btnText = Color3.fromRGB(0, 0, 0) },
+	Red = { bg = Color3.fromRGB(140, 20, 20), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(230, 60, 60), btnText = Color3.fromRGB(0, 0, 0) },
+	Blue = { bg = Color3.fromRGB(20, 60, 140), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(60, 120, 230), btnText = Color3.fromRGB(0, 0, 0) },
+	Green = { bg = Color3.fromRGB(20, 110, 50), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(60, 200, 100), btnText = Color3.fromRGB(0, 0, 0) },
+	Pink = { bg = Color3.fromRGB(200, 60, 150), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(255, 105, 180), btnText = Color3.fromRGB(0, 0, 0) },
+	Gold = { bg = Color3.fromRGB(140, 105, 20), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(255, 200, 60), btnText = Color3.fromRGB(0, 0, 0) },
+	Yellow = { bg = Color3.fromRGB(160, 140, 20), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(255, 230, 80), btnText = Color3.fromRGB(0, 0, 0) },
+	Purple = { bg = Color3.fromRGB(90, 30, 140), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(160, 100, 230), btnText = Color3.fromRGB(0, 0, 0) },
+	Orange = { bg = Color3.fromRGB(160, 85, 20), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(255, 140, 60), btnText = Color3.fromRGB(0, 0, 0) },
+	Cyan = { bg = Color3.fromRGB(20, 120, 130), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(80, 220, 230), btnText = Color3.fromRGB(0, 0, 0) },
+	White = { bg = Color3.fromRGB(200, 200, 200), button = Color3.fromRGB(255, 255, 255), accent = Color3.fromRGB(130, 130, 130), btnText = Color3.fromRGB(0, 0, 0) },
+	Black = { bg = Color3.fromRGB(35, 35, 40), button = Color3.fromRGB(70, 70, 75), accent = Color3.fromRGB(110, 110, 120), btnText = Color3.fromRGB(255, 255, 255) },
+}
+
+local function applyTheme(name)
+	local theme = THEMES[name]
+	if not theme then return end
+	main.BackgroundColor3 = theme.bg
+	for _, obj in main:GetDescendants() do
+		if obj:IsA("GuiObject") then
+			if obj.Name == "Fill" or obj.Name == "TitleBar" then
+				obj.BackgroundColor3 = theme.accent
+			elseif obj:IsA("TextButton") or obj:IsA("TextBox") then
+				obj.BackgroundColor3 = theme.button
+				if obj:IsA("TextButton") then
+					obj.TextColor3 = theme.btnText
+				end
+			elseif obj:IsA("Frame") or obj:IsA("TextLabel") or obj:IsA("ImageLabel") then
+				obj.BackgroundColor3 = theme.bg
+			end
+		end
+	end
+end
+
+for name, btn in themeButtons do
+	btn.MouseButton1Click:Connect(function()
+		applyTheme(name)
+	end)
+end
