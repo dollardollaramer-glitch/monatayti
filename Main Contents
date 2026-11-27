@@ -4,6 +4,10 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
+if not player then
+    warn("[Monatayti] This UI must run in a client context (for example, a LocalScript in your own Roblox experience).")
+    return
+end
 local playerGui = player:WaitForChild("PlayerGui")
 
 -- Remove any existing copy (e.g. after respawn the old one is destroyed with the frame)
@@ -15,8 +19,19 @@ screenGui.Name = "MonataytiScreenGui"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
 
-local JURA = Font.fromName("Jura", Enum.FontStyle.Italic)
-local JURA_REG = Font.fromName("Jura", Enum.FontStyle.Regular)
+-- Font.fromName requires family, weight, and style. Fall back safely if Jura is unavailable.
+local function getFont(style)
+    local ok, font = pcall(function()
+        return Font.fromName("Jura", Enum.FontWeight.Regular, style)
+    end)
+    if ok then
+        return font
+    end
+    return Font.fromEnum(Enum.Font.SourceSans)
+end
+
+local JURA = getFont(Enum.FontStyle.Italic)
+local JURA_REG = getFont(Enum.FontStyle.Normal)
 
 local function new(className, props)
 	local inst = Instance.new(className)
@@ -312,7 +327,7 @@ local textBox = new("TextBox", {
 	Position = UDim2.new(0, 24, 0, 46),
 	BackgroundColor3 = Color3.fromRGB(193, 0, 145),
 	Text = "",
-	PlaceholderText = "Type a script here...",
+	PlaceholderText = "Commands: speed 32, jump 80, gravity 196, reset",
 	TextSize = 14,
 	Font = Enum.Font.SourceSans,
 	TextColor3 = Color3.fromRGB(0, 0, 0),
@@ -639,36 +654,63 @@ UserInputService.JumpRequest:Connect(function()
 	end
 end)
 
--- ================= LOGIC: EXECUTOR =================
+-- ================= LOGIC: SAFE COMMAND CONSOLE =================
+-- This console intentionally supports a small set of commands for a game you own.
+-- It does not run arbitrary source code with loadstring.
 local function executeScript()
-	local source = textBox.Text
-	if source == "" then
-		warn("[Executor] Nothing to execute - the textbox is empty")
-		return
-	end
-	if typeof(loadstring) ~= "function" then
-		warn("[Executor] loadstring is not enabled. Enable it in Game Settings (ServerScriptService.LoadStringEnabled)")
-		return
-	end
-	local chunk, err = loadstring(source, "PlayerScript")
-	if not chunk then
-		warn("[Executor] Syntax error: " .. tostring(err))
-		return
-	end
-	local ok, runErr = pcall(chunk)
-	if not ok then
-		warn("[Executor] Runtime error: " .. tostring(runErr))
-	end
+    local source = textBox.Text
+    if source == "" then
+        warn("[Monatayti] Enter a command first.")
+        return
+    end
+
+    local command, argument = source:match("^(%S+)%s*(.*)$")
+    if not command then
+        return
+    end
+
+    command = string.lower(command)
+    local value = tonumber(argument)
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+    if command == "speed" and value then
+        settings.WalkSpeed = math.clamp(value, 0, 100)
+        if humanoid then
+            humanoid.WalkSpeed = settings.WalkSpeed
+        end
+    elseif command == "jump" and value then
+        settings.JumpPower = math.clamp(value, 0, 200)
+        if humanoid then
+            humanoid.UseJumpPower = true
+            humanoid.JumpPower = settings.JumpPower
+        end
+    elseif command == "gravity" and value then
+        settings.Gravity = math.clamp(value, 0, 500)
+        workspace.Gravity = settings.Gravity
+    elseif command == "reset" then
+        settings.WalkSpeed = 16
+        settings.JumpPower = 50
+        settings.Gravity = 196.2
+        if humanoid then
+            humanoid.WalkSpeed = 16
+            humanoid.UseJumpPower = true
+            humanoid.JumpPower = 50
+        end
+        workspace.Gravity = 196.2
+    else
+        warn("[Monatayti] Unknown command. Use: speed <number>, jump <number>, gravity <number>, or reset.")
+    end
 end
 
 executeButton.MouseButton1Click:Connect(executeScript)
 clearButton.MouseButton1Click:Connect(function()
-	textBox.Text = ""
+    textBox.Text = ""
 end)
 textBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then
-		executeScript()
-	end
+    if enterPressed then
+        executeScript()
+    end
 end)
 
 -- ================= LOGIC: THEMES =================
